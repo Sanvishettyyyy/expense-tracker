@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Expense Tracker</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+
+    <header>
+        <h1>Expense Tracker</h1>
+        <p>Manage your money, one expense at a time.</p>
+    </header>
+
+
+    <!-- DASHBOARD -->
+
+    <section class="dashboard">
+
+        <div class="card">
+            <h3>Total Expenses</h3>
+            <h2>₹{{ "%.2f"|format(total) }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>This Month</h3>
+            <h2>₹{{ "%.2f"|format(monthly_total) }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Transactions</h3>
+            <h2>{{ count }}</h2>
+        </div>
+
+    </section>
+
+
+    <!-- ADD EXPENSE FORM -->
+
+    <section class="form-section">
+
+        <h2>Add New Expense</h2>
+
+        <form action="/add" method="POST">
+
+            <input
+                type="text"
+                name="title"
+                placeholder="Expense name"
+                required
+            >
+
+            <input
+                type="number"
+                name="amount"
+                placeholder="Amount in ₹"
+                min="0.01"
+                step="0.01"
+                required
+            >
+
+            <select name="category" required>
+
+                <option value="">Select Category</option>
+                <option value="Food">Food</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Travel">Travel</option>
+                <option value="Education">Education</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Health">Health</option>
+                <option value="Other">Other</option>
+
+            </select>
+
+            <input
+                type="date"
+                name="date"
+                required
+            >
+
+            <textarea
+                name="description"
+                placeholder="Description (optional)"
+            ></textarea>
+
+            <button type="submit">Add Expense +</button>
+
+        </form>
+
+    </section>
+
+
+    <!-- EXPENSE HISTORY -->
+
+    <section class="history">
+
+        <h2>Recent Transactions</h2>
+
+        {% if expenses %}
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for expense in expenses %}
+
+                <tr>
+
+                    <td>{{ expense["title"] }}</td>
+
+                    <td>{{ expense["category"] }}</td>
+
+                    <td>{{ expense["date"] }}</td>
+
+                    <td>₹{{ "%.2f"|format(expense["amount"]) }}</td>
+
+                    <td>
+
+                        <!-- EDIT BUTTON -->
+
+                        <button
+    type="button"
+    class="edit-btn"
+    onclick="editExpense(this)"
+    data-id="{{ expense['id'] }}"
+    data-title="{{ expense['title'] | e }}"
+    data-amount="{{ expense['amount'] }}"
+    data-category="{{ expense['category'] | e }}"
+    data-date="{{ expense['date'] }}"
+    data-description="{{ expense['description'] | e }}"
+>
+    Edit
+</button>
+
+
+                        <!-- DELETE BUTTON -->
+
+                        <form
+                            action="/delete/{{ expense['id'] }}"
+                            method="POST"
+                            class="inline-form"
+                        >
+
+                            <button
+                                class="delete-btn"
+                                type="submit"
+                            >
+                                Delete
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        {% else %}
+
+        <p class="empty-message">
+            No expenses added yet. Start tracking!
+        </p>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- CHART -->
+
+    <section class="chart-section">
+
+        <h2>Spending by Category</h2>
+
+        <div class="chart-container">
+            <canvas id="expenseChart"></canvas>
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- EDIT EXPENSE POPUP -->
+
+<div id="editModal" class="modal">
+
+    <div class="modal-content">
+
+        <h2>Edit Expense</h2>
+
+        <form id="editForm" method="POST">
+
+            <input
+                type="text"
+                id="editTitle"
+                name="title"
+                placeholder="Expense name"
+                required
+            >
+
+            <input
+                type="number"
+                id="editAmount"
+                name="amount"
+                placeholder="Amount"
+                min="0.01"
+                step="0.01"
+                required
+            >
+
+            <select id="editCategory" name="category" required>
+
+                <option value="Food">Food</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Travel">Travel</option>
+                <option value="Education">Education</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Health">Health</option>
+                <option value="Other">Other</option>
+
+            </select>
+
+            <input
+                type="date"
+                id="editDate"
+                name="date"
+                required
+            >
+
+            <textarea
+                id="editDescription"
+                name="description"
+                placeholder="Description (optional)"
+            ></textarea>
+
+            <button type="submit">
+                Save Changes
+            </button>
+
+            <button
+                type="button"
+                class="delete-btn"
+                onclick="closeModal()"
+            >
+                Cancel
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>
